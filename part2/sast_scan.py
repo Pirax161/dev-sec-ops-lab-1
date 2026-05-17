@@ -125,3 +125,17 @@ if __name__ == "__main__":
         json.dump(sec_data, f, indent=2)
 
     print("\n💾 Reports saved: sast_report_vulnerable.json, sast_report_secure.json")
+
+
+class TestCSRFProtection:
+    def _login(self, client):
+        client.post("/login", data={
+            "username": "admin",
+            "password": "Admin@Secure!2024"
+        })
+
+    def test_form_requires_csrf_token(self, client):
+        """Form submission without CSRF token should be rejected."""
+        self._login(client)
+        rv = client.post('/profile', data={'bio': 'test'})
+        assert rv.status_code in [400, 403], 'Form should require CSRF token'

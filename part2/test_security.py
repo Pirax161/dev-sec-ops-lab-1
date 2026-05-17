@@ -9,7 +9,7 @@ import sys
 import os
 
 # Add session1 to path
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../session1"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../part1"))
 
 from app_secure import app, init_db
 
@@ -99,7 +99,7 @@ class TestXSS:
         """javascript: URI injection should not execute."""
         self._login(client)
         rv = client.get("/search?q=<a href='javascript:void(0)'>click</a>")
-        assert b"javascript:" not in rv.data
+        assert b"<a href=" not in rv.data, "Raw href tag should not appear unescaped"
 
 
 # ─── API Security Tests ───────────────────────────────────────────────────────
